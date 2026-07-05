@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cortex Image Generator</title>
+    <link rel="shortcut icon" href="shines.png" type="image/x-icon" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0c0c0f;
+        --card-bg: #111114;
+        --surface: #18181c;
+        --input-bg: #1c1c21;
+        --border: rgba(255, 255, 255, 0.07);
+        --text: #eeeef2;
+        --muted: #5a5a66;
+        --accent: #5b8dee;
+        --accent2: #c06b82;
+        --grad: linear-gradient(135deg, #5b8dee, #c06b82);
+        --danger: #e05555;
+        --green: #4caf82;
+        --sidebar-w: 270px;
+        --radius: 14px;
+      }
+
+      [data-theme="light"] {
+        --bg: #f4f4f8;
+        --card-bg: #ffffff;
+        --surface: #ffffff;
+        --input-bg: #eaeaee;
+        --border: rgba(0, 0, 0, 0.07);
+        --text: #111114;
+        --muted: #8a8a96;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        background: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+        transition:
+          background 0.3s,
+          color 0.3s;
+      }
+
+      .sidebar {
+        width: var(--sidebar-w);
+        background: var(--card-bg);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        padding: 20px 14px;
+        z-index: 1000;
+        height: 100vh;
+        position: sticky;
+        top: 0;
+        flex-shrink: 0;
+      }
+
+      .sidebar-header {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .sidebar-header i {
+        background: var(--grad);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 15px;
+      }
+
+      .gallery-container {
+        flex: 1;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        align-content: start;
+      }
+
+      .gallery-container::-webkit-scrollbar {
+        width: 3px;
+      }
+      .gallery-container::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 2px;
+      }
+
+      .gallery-empty {
+        grid-column: 1 / -1;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 30px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .gallery-empty i {
+        font-size: 30px;
+        opacity: 0.25;
+      }
+
+      .gallery-item {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        aspect-ratio: 1;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .gallery-item:hover {
+        transform: scale(1.03);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+      .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .gallery-item-delete {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: rgba(224, 85, 85, 0.9);
+        color: white;
+        border: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        font-size: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+
+      .gallery-item:hover .gallery-item-delete {
+        opacity: 1;
+      }
+
+      .menu-toggle-btn {
+        display: none;
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        background: var(--card-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        font-size: 16px;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        z-index: 1001;
+        transition: background 0.2s;
+      }
+
+      .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 36px 24px 48px;
+        min-width: 0;
+        overflow-y: auto;
+      }
+
+      .main-content::-webkit-scrollbar {
+        width: 4px;
+      }
+      .main-content::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 2px;
+      }
+
+      .generator-card {
+        background: var(--card-bg);
+        width: 100%;
+        max-width: 740px;
+        border-radius: 20px;
+        padding: 26px;
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        margin-bottom: 20px;
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        background: var(--grad);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 18px;
+        color: #fff;
+        box-shadow: 0 4px 16px rgba(91, 141, 238, 0.3);
+      }
+
+      .brand-title {
+        font-size: 20px;
+        font-weight: 700;
+        background: var(--grad);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.3px;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .mode-toggle {
+        background: var(--input-bg);
+        color: var(--muted);
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 15px;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        transition: all 0.2s;
+      }
+
+      .mode-toggle:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: rgba(91, 141, 238, 0.08);
+      }
+
+      /* ===== TRANSFORMER BUTTON ===== */
+      .transformer-btn {
+        background: var(--grad);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 0 16px;
+        height: 38px;
+        font-size: 13px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        box-shadow: 0 4px 16px rgba(91, 141, 238, 0.3);
+        transition:
+          opacity 0.2s,
+          transform 0.15s;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .transformer-btn:hover {
+        opacity: 0.85;
+        transform: translateY(-1px);
+      }
+      .transformer-btn:active {
+        transform: scale(0.97);
+      }
+      /* ================================ */
+
+      .prompt-container {
+        position: relative;
+        margin-bottom: 16px;
+      }
+
+      .prompt-textarea {
+        width: 100%;
+        height: 110px;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 14px 48px 14px;
+        font-size: 14px;
+        color: var(--text);
+        font-family: inherit;
+        resize: none;
+        outline: none;
+        line-height: 1.6;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .prompt-textarea::placeholder {
+        color: var(--muted);
+      }
+      .prompt-textarea:focus {
+        border-color: rgba(91, 141, 238, 0.4);
+        box-shadow: 0 0 0 3px rgba(91, 141, 238, 0.07);
+      }
+
+      .prompt-footer {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .prompt-btns {
+        display: flex;
+        gap: 6px;
+      }
+
+      .dice-btn,
+      .clear-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.2s;
+      }
+
+      .dice-btn:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: rgba(91, 141, 238, 0.1);
+        transform: rotate(60deg) scale(1.1);
+      }
+      .clear-btn:hover {
+        color: var(--danger);
+        border-color: var(--danger);
+        background: rgba(224, 85, 85, 0.1);
+      }
+
+      .char-counter {
+        font-size: 11px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .controls-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .select-wrapper {
+        position: relative;
+        flex: 1;
+        min-width: 130px;
+      }
+
+      .select-wrapper select {
+        width: 100%;
+        padding: 10px 14px 10px 14px;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 13px;
+        font-family: inherit;
+        color: var(--text);
+        cursor: pointer;
+        appearance: none;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .select-wrapper select:focus {
+        border-color: rgba(91, 141, 238, 0.4);
+      }
+
+      .select-label {
+        display: block;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+        margin-bottom: 5px;
+      }
+
+      .generate-btn {
+        background: var(--grad);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 22px;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-right: auto;
+        box-shadow: 0 4px 16px rgba(91, 141, 238, 0.3);
+        transition:
+          opacity 0.2s,
+          transform 0.15s;
+        white-space: nowrap;
+      }
+
+      .generate-btn:hover:not(:disabled) {
+        opacity: 0.88;
+        transform: translateY(-1px);
+      }
+      .generate-btn:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+      .generate-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .progress-bar-wrap {
+        width: 100%;
+        max-width: 740px;
+        height: 3px;
+        background: var(--border);
+        border-radius: 3px;
+        margin-bottom: 18px;
+        overflow: hidden;
+        display: none;
+      }
+
+      .progress-bar-wrap.visible {
+        display: block;
+      }
+      .progress-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--grad);
+        border-radius: 3px;
+        transition: width 0.4s ease;
+      }
+
+      .outputs-grid {
+        width: 100%;
+        max-width: 740px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .outputs-grid.multi-images {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .result-container {
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        aspect-ratio: 1;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .result-container:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 50px rgba(0, 0, 0, 0.35);
+      }
+      .result-container.landscape {
+        aspect-ratio: 16/9;
+      }
+      .result-container.portrait {
+        aspect-ratio: 9/16;
+      }
+      .result-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .image-controls {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        display: flex;
+        gap: 6px;
+        z-index: 10;
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+
+      .result-container:hover .image-controls {
+        opacity: 1;
+      }
+
+      .action-btn {
+        background: rgba(10, 10, 14, 0.75);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #e8e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .action-btn:hover {
+        transform: scale(1.1);
+      }
+      .download-btn:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .save-btn:hover {
+        color: var(--green);
+        border-color: var(--green);
+      }
+      .delete-btn:hover {
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+      .fullscreen-btn:hover {
+        color: #f0c040;
+        border-color: #f0c040;
+      }
+
+      .image-loader {
+        position: absolute;
+        inset: 0;
+        background: var(--input-bg);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .loader-spinner {
+        width: 32px;
+        height: 32px;
+        border: 2.5px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .image-error {
+        position: absolute;
+        inset: 0;
+        background: var(--input-bg);
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .image-error i {
+        font-size: 28px;
+        color: var(--danger);
+        opacity: 0.7;
+      }
+
+      .retry-btn {
+        background: var(--grad);
+        color: white;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-family: inherit;
+        font-weight: 500;
+        cursor: pointer;
+        margin-top: 4px;
+        transition: opacity 0.2s;
+      }
+
+      .retry-btn:hover {
+        opacity: 0.85;
+      }
+
+      .lightbox {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        z-index: 9998;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .lightbox.open {
+        display: flex;
+      }
+
+      .lightbox img {
+        max-width: 90vw;
+        max-height: 90vh;
+        border-radius: 16px;
+        object-fit: contain;
+        box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
+      }
+
+      .lightbox-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+      }
+
+      .lightbox-close:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: var(--card-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 11px 18px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-family: inherit;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        z-index: 9999;
+        transition: transform 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+      .toast.success {
+        border-left: 3px solid var(--green);
+      }
+      .toast.error {
+        border-left: 3px solid var(--danger);
+      }
+      .toast.info {
+        border-left: 3px solid var(--accent);
+      }
+
+      @media (max-width: 850px) {
+        .menu-toggle-btn {
+          display: flex;
+        }
+        .sidebar {
+          position: fixed;
+          left: -280px;
+          top: 0;
+          transition: left 0.3s ease;
+          box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+        }
+        .sidebar.active {
+          left: 0;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .controls-wrapper {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .generate-btn {
+          margin-right: 0;
+          justify-content: center;
+        }
+        .outputs-grid.multi-images {
+          grid-template-columns: 1fr;
+        }
+        .main-content {
+          padding: 20px 14px 40px;
+        }
+        .generator-card {
+          padding: 18px;
+          border-radius: 16px;
+        }
+        .transformer-btn span {
+          display: none;
+        }
+      }
+
+      a {
+        text-decoration: none;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lightbox" id="lightbox">
+      <button class="lightbox-close" id="lightboxClose">
+        <i class="fas fa-times"></i>
+      </button>
+      <img id="lightboxImg" src="" alt="Preview" />
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <button class="menu-toggle-btn" id="menuToggle">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-bookmark"></i>
+        <span>Saved Images</span>
+      </div>
+      <div class="gallery-container" id="savedGallery"></div>
+    </div>
+
+    <div class="main-content">
+      <div class="generator-card">
+        <div class="card-header">
+          <div class="brand">
+            <div class="brand-icon">
+              <i class="fas fa-wand-magic-sparkles"></i>
+            </div>
+            <h1 class="brand-title">Image Generator</h1>
+          </div>
+          <div class="header-actions">
+            <a href="transformer.html" class="transformer-btn">
+              <i class="fas fa-bolt"></i>
+              <span>Cortex</span>
+            </a>
+
+            <div class="mode-toggle" id="themeToggle" title="Toggle Theme">
+              <i class="fas fa-moon"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="prompt-container">
+          <textarea
+            class="prompt-textarea"
+            id="promptTextarea"
+            maxlength="800"
+            placeholder="Describe your image in detail..."
+          ></textarea>
+          <div class="prompt-footer">
+            <div class="prompt-btns">
+              <button class="dice-btn" id="diceBtn" title="Random prompt">
+                <i class="fas fa-dice"></i>
+              </button>
+              <button class="clear-btn" id="clearBtn" title="Clear">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <span class="char-counter" id="charCounter">0 / 800</span>
+          </div>
+        </div>
+
+        <div class="controls-wrapper">
+          <div class="select-wrapper">
+            <label class="select-label">Model</label>
+            <select id="modelSelect">
+              <option value="flux" selected>Flux HD</option>
+              <option value="any-dark">Cyberpunk</option>
+              <option value="turbo">Turbo Speed</option>
+              <option value="flux-realism">Flux Realism</option>
+            </select>
+          </div>
+          <div class="select-wrapper">
+            <label class="select-label">Count</label>
+            <select id="imageCount">
+              <option value="1">1 Image</option>
+              <option value="2">2 Images</option>
+              <option value="4">4 Images</option>
+            </select>
+          </div>
+          <div class="select-wrapper">
+            <label class="select-label">Ratio</label>
+            <select id="aspectRatio">
+              <option value="1:1" selected>1:1 Square</option>
+              <option value="16:9">16:9 Landscape</option>
+              <option value="9:16">9:16 Portrait</option>
+            </select>
+          </div>
+          <button class="generate-btn" id="generateBtn">
+            <i class="fas fa-wand-magic-sparkles"></i>
+            Generate
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap" id="progressWrap">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+
+      <div class="outputs-grid" id="outputsGrid"></div>
+    </div>
+
+    <script>
+      const textarea = document.getElementById("promptTextarea");
+      const charCounter = document.getElementById("charCounter");
+      const generateBtn = document.getElementById("generateBtn");
+      const outputsGrid = document.getElementById("outputsGrid");
+      const aspectRatioSel = document.getElementById("aspectRatio");
+      const modelSelect = document.getElementById("modelSelect");
+      const imageCountSel = document.getElementById("imageCount");
+      const savedGallery = document.getElementById("savedGallery");
+      const themeToggle = document.getElementById("themeToggle");
+      const menuToggle = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebar");
+      const diceBtn = document.getElementById("diceBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxClose = document.getElementById("lightboxClose");
+      const progressWrap = document.getElementById("progressWrap");
+      const progressFill = document.getElementById("progressFill");
+      const toastEl = document.getElementById("toast");
+
+      const randomPrompts = [
+        "A ultra-modern sports car racing through a futuristic neon cyberpunk city, rain reflections on wet asphalt, 8k photo",
+        "Hyper-realistic professional portrait of a tech developer in a high-tech gaming setup, cinematic volumetric lighting, bokeh background",
+        "A modern luxurious villa floating on a clean turquoise ocean, aerial drone shot, architectural digest photography",
+        "Futuristic minimalist space station interior looking out to planet Earth, crisp sharp focus, sci-fi concept art",
+        "Ancient Japanese temple surrounded by blooming cherry blossoms at sunset, warm golden hour light, misty atmosphere",
+        "Underwater city with bioluminescent corals and transparent domes, concept art, hyper detailed illustration",
+        "Majestic snow-capped mountain range at dawn, dramatic clouds, long exposure photography, national geographic style",
+        "Cozy coffee shop interior with rain outside the window, warm bokeh lights, cinematic film grain aesthetic",
+        "Robotic hand gently holding a glowing butterfly, macro lens, studio lighting, high contrast, photorealistic",
+        "Dense enchanted forest with rays of light piercing through ancient trees, fantasy atmosphere, 4k render",
+      ];
+
+      let toastTimeout;
+
+      function showToast(msg, type = "info", duration = 3000) {
+        clearTimeout(toastTimeout);
+        toastEl.className = `toast ${type}`;
+        const icons = {
+          success: "fa-check-circle",
+          error: "fa-exclamation-circle",
+          info: "fa-info-circle",
+        };
+        toastEl.innerHTML = `<i class="fas ${icons[type]}"></i> ${msg}`;
+        toastEl.classList.add("show");
+        toastTimeout = setTimeout(
+          () => toastEl.classList.remove("show"),
+          duration,
+        );
+      }
+
+      function setProgress(pct) {
+        progressFill.style.width = pct + "%";
+        if (pct >= 100) {
+          setTimeout(() => {
+            progressWrap.classList.remove("visible");
+            progressFill.style.width = "0%";
+          }, 500);
+        }
+      }
+
+      textarea.addEventListener("input", () => {
+        charCounter.textContent = `${textarea.value.length} / 800`;
+      });
+
+      diceBtn.addEventListener("click", () => {
+        const idx = Math.floor(Math.random() * randomPrompts.length);
+        textarea.value = randomPrompts[idx];
+        charCounter.textContent = `${textarea.value.length} / 800`;
+        textarea.focus();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        textarea.value = "";
+        charCounter.textContent = "0 / 800";
+        textarea.focus();
+      });
+
+      themeToggle.addEventListener("click", () => {
+        const isDark =
+          document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+          themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+          themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        }
+      });
+
+      menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("active");
+        menuToggle.innerHTML = sidebar.classList.contains("active")
+          ? '<i class="fas fa-times"></i>'
+          : '<i class="fas fa-bars"></i>';
+      });
+
+      function openLightbox(url) {
+        lightboxImg.src = url;
+        lightbox.classList.add("open");
+      }
+      lightboxClose.addEventListener("click", () =>
+        lightbox.classList.remove("open"),
+      );
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) lightbox.classList.remove("open");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") lightbox.classList.remove("open");
+      });
+
+      function containsArabic(text) {
+        return /[\u0600-\u06FF]/.test(text);
+      }
+
+      async function translateArabic(text) {
+        try {
+          const res = await fetch(
+            "https://api.mymemory.translated.net/get?q=" +
+              encodeURIComponent(text) +
+              "&langpair=ar|en",
+          );
+          const json = await res.json();
+          if (json.responseData?.translatedText && json.responseStatus === 200)
+            return json.responseData.translatedText;
+        } catch (err) {}
+        return text;
+      }
+
+      generateBtn.addEventListener("click", async () => {
+        let promptText = textarea.value.trim();
+        if (!promptText) {
+          showToast("Please enter a prompt first!", "error");
+          textarea.focus();
+          return;
+        }
+
+        generateBtn.disabled = true;
+        generateBtn.innerHTML =
+          '<i class="fas fa-spinner fa-spin"></i> Generating...';
+        outputsGrid.innerHTML = "";
+        progressWrap.classList.add("visible");
+        setProgress(5);
+
+        const count = parseInt(imageCountSel.value);
+        outputsGrid.classList.toggle("multi-images", count > 1);
+
+        if (containsArabic(promptText)) {
+          showToast("Translating prompt...", "info", 2000);
+          promptText = await translateArabic(promptText);
+        }
+
+        const enhancer =
+          ", ultra detailed, sharp focus, high quality, cinematic lighting, 8k";
+        const finalPrompt = promptText + enhancer;
+
+        const ratio = aspectRatioSel.value;
+        let width = 1024,
+          height = 1024;
+        if (ratio === "16:9") {
+          width = 1280;
+          height = 720;
+        } else if (ratio === "9:16") {
+          width = 720;
+          height = 1280;
+        }
+
+        const aspectClass =
+          ratio === "16:9" ? "landscape" : ratio === "9:16" ? "portrait" : "";
+
+        const cards = [];
+        for (let i = 0; i < count; i++) {
+          const card = createImageCard(aspectClass);
+          outputsGrid.appendChild(card);
+          cards.push(card);
+        }
+
+        setProgress(20);
+
+        let loaded = 0;
+        const loadPromises = cards.map((card, i) => {
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              const seed =
+                Date.now() + i * 1000 + Math.floor(Math.random() * 9999);
+              const url = `https://image.pollinations.ai/p/${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&seed=${seed}&model=${modelSelect.value}&enhance=true&nologo=true`;
+              loadImageIntoCard(card, url, () => {
+                loaded++;
+                setProgress(20 + Math.round((loaded / count) * 75));
+                resolve();
+              });
+            }, i * 500);
+          });
+        });
+
+        await Promise.all(loadPromises);
+        setProgress(100);
+        showToast(
+          `${count} image${count > 1 ? "s" : ""} generated ✨`,
+          "success",
+        );
+        generateBtn.disabled = false;
+        generateBtn.innerHTML =
+          '<i class="fas fa-wand-magic-sparkles"></i> Generate';
+      });
+
+      function createImageCard(aspectClass = "") {
+        const container = document.createElement("div");
+        container.className =
+          "result-container" + (aspectClass ? " " + aspectClass : "");
+        container.innerHTML = `
+          <div class="image-loader"><div class="loader-spinner"></div><span>Rendering image...</span></div>
+          <div class="image-error"><i class="fas fa-exclamation-triangle"></i><span>Failed to load image</span><button class="retry-btn"><i class="fas fa-redo"></i> Retry</button></div>
+          <div class="image-controls">
+            <button class="action-btn fullscreen-btn" title="Fullscreen"><i class="fas fa-expand"></i></button>
+            <button class="action-btn download-btn" title="Download"><i class="fas fa-download"></i></button>
+            <button class="action-btn save-btn" title="Save"><i class="fas fa-bookmark"></i></button>
+            <button class="action-btn delete-btn" title="Delete"><i class="fas fa-trash-alt"></i></button>
+          </div>
+          <img alt="AI Generated Image" style="display:none;" />
+        `;
+        return container;
+      }
+
+      function loadImageIntoCard(container, url, onDone) {
+        const img = container.querySelector("img");
+        const loader = container.querySelector(".image-loader");
+        const errorDiv = container.querySelector(".image-error");
+        const retryBtn = container.querySelector(".retry-btn");
+        let attempts = 0;
+
+        function tryLoad(src) {
+          img.src = "";
+          img.src = src;
+        }
+
+        img.onload = () => {
+          loader.style.display = "none";
+          img.style.display = "block";
+          container.querySelector(".download-btn").onclick = () =>
+            downloadImage(img.src);
+          container.querySelector(".save-btn").onclick = () =>
+            saveToLocalGallery(img.src);
+          container.querySelector(".delete-btn").onclick = () => {
+            container.remove();
+            if (outputsGrid.querySelectorAll(".result-container").length <= 1)
+              outputsGrid.classList.remove("multi-images");
+          };
+          container.querySelector(".fullscreen-btn").onclick = () =>
+            openLightbox(img.src);
+          if (onDone) onDone();
+        };
+
+        img.onerror = () => {
+          attempts++;
+          if (attempts < 3) {
+            tryLoad(
+              url +
+                `&retry=${attempts}&seed=${Math.floor(Math.random() * 99999)}`,
+            );
+          } else {
+            loader.style.display = "none";
+            errorDiv.style.display = "flex";
+            retryBtn.onclick = () => {
+              errorDiv.style.display = "none";
+              loader.style.display = "flex";
+              attempts = 0;
+              tryLoad(url + `&retry=manual&seed=${Date.now()}`);
+            };
+            if (onDone) onDone();
+          }
+        };
+
+        tryLoad(url);
+      }
+
+      async function downloadImage(url) {
+        try {
+          showToast("Downloading...", "info", 2000);
+          const res = await fetch(url);
+          if (!res.ok) throw new Error();
+          const blob = await res.blob();
+          const bUrl = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = bUrl;
+          a.download = `cortex-image-${Date.now()}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.URL.revokeObjectURL(bUrl);
+          showToast("Downloaded successfully!", "success");
+        } catch {
+          showToast("Download failed. Please try again.", "error");
+        }
+      }
+
+      function saveToLocalGallery(url) {
+        let saved = JSON.parse(localStorage.getItem("ai_gallery") || "[]");
+        if (saved.includes(url)) {
+          showToast("Already saved!", "info");
+          return;
+        }
+        if (saved.length >= 50) {
+          showToast("Gallery limit reached (50 images).", "error");
+          return;
+        }
+        saved.push(url);
+        localStorage.setItem("ai_gallery", JSON.stringify(saved));
+        renderSidebarGallery();
+        showToast("Saved to gallery ✅", "success");
+      }
+
+      function renderSidebarGallery() {
+        savedGallery.innerHTML = "";
+        let saved = JSON.parse(localStorage.getItem("ai_gallery") || "[]");
+        if (saved.length === 0) {
+          savedGallery.innerHTML = `<div class="gallery-empty"><i class="fas fa-images"></i><span>No saved images yet</span></div>`;
+          return;
+        }
+        saved.forEach((url, index) => {
+          const item = document.createElement("div");
+          item.className = "gallery-item";
+          item.innerHTML = `<button class="gallery-item-delete" title="Remove"><i class="fas fa-times"></i></button><img src="${url}" alt="Saved" loading="lazy" />`;
+          item
+            .querySelector("img")
+            .addEventListener("click", () => openLightbox(url));
+          item
+            .querySelector(".gallery-item-delete")
+            .addEventListener("click", (e) => {
+              e.stopPropagation();
+              saved.splice(index, 1);
+              localStorage.setItem("ai_gallery", JSON.stringify(saved));
+              renderSidebarGallery();
+              showToast("Removed from gallery", "info");
+            });
+          savedGallery.appendChild(item);
+        });
+      }
+
+      renderSidebarGallery();
+    </script>
+  </body>
+</html>

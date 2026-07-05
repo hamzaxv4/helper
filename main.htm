@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مُحسّن الصور بالذكاء الاصطناعي</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #f4f4f9;
+        padding: 50px;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        display: inline-block;
+      }
+      input[type="file"] {
+        margin: 20px 0;
+      }
+      button {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      .result {
+        margin-top: 30px;
+      }
+      img {
+        max-width: 400px;
+        border-radius: 5px;
+        margin: 10px;
+        border: 1px solid #ddd;
+      }
+      .error {
+        color: red;
+        font-weight: bold;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>🤖 محسن جودة الصور بالذكاء الاصطناعي (محلي)</h2>
+      <p>قم برفع أي صورة لتكبيرها وتحسين دقتها 4 أضعاف</p>
+
+      <form action="/" method="POST" enctype="multipart/form-data">
+        <input type="file" name="image" accept="image/*" required /><br />
+        <button type="submit">تحسين الجودة الآن ✨</button>
+      </form>
+
+      {% if error_msg %}
+      <p class="error">{{ error_msg }}</p>
+      {% endif %} {% if encoded_image %}
+      <div class="result">
+        <h3>النتيجة الفائقة:</h3>
+        <img
+          src="data:image/jpeg;base64,{{ encoded_image }}"
+          alt="High Quality Image"
+        />
+        <br />
+        <a
+          href="data:image/jpeg;base64,{{ encoded_image }}"
+          download="high_quality.jpg"
+        >
+          <button style="background: #28a745">تحميل الصورة الناتجة 📥</button>
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cortex AI</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="master.css" />
+    <link rel="shortcut icon" href="shines.png" type="image/x-icon" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+          <div class="logo">
+            <div class="logo-icon"><i class="ri-sparkling-2-line"></i></div>
+            Cortex AI
+          </div>
+          <button class="new-chat-btn" id="newChatBtn" title="New chat">
+            <i class="ri-add-line"></i>
+          </button>
+        </div>
+
+        <a class="nav-link" href="genretnatimage.html">
+          <i class="ri-image-ai-line"></i>
+          Make Images
+        </a>
+
+        <div id="pinnedSection" style="display: none">
+          <div class="sidebar-section-label">Pinned</div>
+          <div class="chats-list" id="pinnedList"></div>
+        </div>
+
+        <div class="sidebar-section-label">Recent</div>
+        <div class="chats-list" id="chatsList"></div>
+
+        <div class="sidebar-footer">
+          <button class="footer-btn" id="themeFooterBtn">
+            <i class="ri-moon-line" id="themeFooterIcon"></i>
+            <span id="themeFooterLabel">Light Mode</span>
+          </button>
+          <button class="footer-btn" id="changeNameBtn">
+            <i class="ri-user-edit-line"></i>
+            <span id="changeNameLabel">Change Name</span>
+          </button>
+          <button
+            class="footer-btn clear-all-btn"
+            id="clearAllBtn"
+            style="display: none"
+          >
+            <i class="ri-delete-bin-line"></i>
+            Clear all chats?
+          </button>
+        </div>
+      </aside>
+
+      <div class="mob-overlay" id="mobOverlay"></div>
+
+      <main class="main">
+        <div class="topbar">
+          <button class="burger-btn" id="burgerBtn">
+            <i class="ri-menu-line"></i>
+          </button>
+          <div class="topbar-title" id="topbarTitle">New Chat</div>
+          <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+            <i class="ri-moon-line" id="themeIcon"></i>
+          </button>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+          <div class="welcome" id="welcomeScreen">
+            <div class="welcome-icon"><i class="ri-sparkling-2-line"></i></div>
+            <h1>Cortex AI</h1>
+            <p>
+              Your intelligent assistant — powered by advanced reasoning. Ask
+              anything, share images, and get precise answers.
+            </p>
+            <div class="suggestions">
+              <button
+                class="suggestion-chip"
+                data-q="اكتب لي كود Python لفرز قائمة"
+              >
+                اكتب كود Python
+              </button>
+              <button class="suggestion-chip" data-q="Explain how APIs work">
+                Explain APIs
+              </button>
+              <button class="suggestion-chip" data-q="ما أحدث أخبار التقنية؟">
+                أخبار التقنية
+              </button>
+              <button class="suggestion-chip" data-q="Help me debug my code">
+                Debug my code
+              </button>
+            </div>
+          </div>
+          <div class="messages" id="messages" style="display: none"></div>
+        </div>
+
+        <div class="input-zone">
+          <div style="max-width: 768px; margin: auto">
+            <div class="image-preview-strip" id="imagePreviewStrip"></div>
+          </div>
+          <div class="input-wrap">
+            <textarea
+              class="typing-input"
+              id="typingInput"
+              placeholder="Ask anything..."
+              rows="1"
+            ></textarea>
+            <div class="input-actions">
+              <input
+                type="file"
+                id="imageInput"
+                accept="image/*"
+                multiple
+                style="display: none"
+              />
+              <button class="icon-btn" id="attachBtn" title="Attach image">
+                <i class="ri-image-line"></i>
+              </button>
+              <button class="send-btn" id="sendBtn" title="Send">
+                <i class="ri-send-plane-2-line"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal">
+        <h3 id="modalTitle">Confirm</h3>
+        <p id="modalMsg">Are you sure?</p>
+        <div class="modal-btns">
+          <button class="modal-btn" id="modalCancel">Cancel</button>
+          <button class="modal-btn danger" id="modalConfirm">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="name-overlay" id="nameOverlay">
+      <div class="name-modal">
+        <div class="name-modal-icon"><i class="ri-sparkling-2-line"></i></div>
+        <h2>Welcome to Cortex AI</h2>
+        <p>What's your name? I'll remember it for our conversations.</p>
+        <input
+          type="text"
+          id="nameInput"
+          class="name-input"
+          placeholder="Enter your name..."
+          maxlength="30"
+        />
+        <button class="name-submit-btn" id="nameSubmitBtn">
+          <i class="ri-arrow-right-line"></i> Get Started
+        </button>
+      </div>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
